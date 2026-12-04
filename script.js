@@ -53,3 +53,29 @@ if ("IntersectionObserver" in window) {
     if (section) observer.observe(section);
   });
 }
+
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+if ("IntersectionObserver" in window && !reducedMotion.matches) {
+  const reveals = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        if (
+          !reducedMotion.matches &&
+          !entry.target.contains(document.activeElement)
+        ) {
+          entry.target.classList.add("is-visible");
+          entry.target.animate(
+            [{ transform: "translateY(14px)" }, { transform: "translateY(0)" }],
+            { duration: 580, easing: "cubic-bezier(.2,.65,.3,1)" },
+          );
+        }
+        reveals.unobserve(entry.target);
+      }
+    },
+    { threshold: 0.15 },
+  );
+  document
+    .querySelectorAll("main .section h2, .creator-art")
+    .forEach((item) => reveals.observe(item));
+}
